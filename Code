@@ -1,0 +1,30 @@
+!pip install scapy
+
+from scapy.all import sniff, IP, TCP, UDP
+
+def packet_callback(packet):
+    """Callback function that runs whenever a packet is captured"""
+    if packet.haslayer(IP):
+        src_ip = packet[IP].src
+        dst_ip = packet[IP].dst
+        proto = "OTHER"
+
+        # Check for TCP / UDP layers
+        if packet.haslayer(TCP):
+            proto = "TCP"
+            sport = packet[TCP].sport
+            dport = packet[TCP].dport
+            print(f"[TCP] {src_ip}:{sport} --> {dst_ip}:{dport}")
+
+        elif packet.haslayer(UDP):
+            proto = "UDP"
+            sport = packet[UDP].sport
+            dport = packet[UDP].dport
+            print(f"[UDP] {src_ip}:{sport} --> {dst_ip}:{dport}")
+
+        else:
+            print(f"[{proto}] {src_ip} --> {dst_ip}")
+
+
+print("[STARTING PACKET SNIFFER] Press Ctrl+C to stop...")
+sniff(prn=packet_callback, count=20)
